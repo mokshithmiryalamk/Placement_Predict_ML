@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Prediction ML Research Console</title>
+  <meta name="description" content="A rigorous machine learning study and interactive console evaluating placement probability and feature attribution across 100,000 student records.">
+
+  <!-- Google Fonts: Space Grotesk & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       APP HEADER & METADATA BAR
+       ========================================================================= -->
+  <header class="app-header" role="banner">
+    <div class="container app-header__inner">
+      <div class="app-header__brand">
+        <div class="app-header__logo-mark" aria-hidden="true">ML</div>
+        <div class="app-header__titles">
+          <h1 class="app-header__title">Placement Prediction Console</h1>
+          <span class="app-header__subtitle">Machine Learning Research &amp; Evaluation Suite</span>
+        </div>
+      </div>
+
+      <div class="app-header__meta">
+        <a href="https://github.com/mokshithmiryalamk/Placement_Predict_ML" 
+           target="_blank" 
+           rel="noopener noreferrer" 
+           class="btn-github" 
+           aria-label="View original Placement Prediction repository on GitHub">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          Repository ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       NAVIGATION TABS
+       ========================================================================= -->
+  <nav class="nav-tabs" aria-label="Application Sections" role="navigation">
+    <div class="container">
+      <ul class="nav-tabs__list" role="tablist">
+        <li role="presentation">
+          <button class="nav-tabs__btn is-active" 
+                  role="tab" 
+                  id="tab-overview" 
+                  aria-selected="true" 
+                  aria-controls="view-overview" 
+                  data-target="view-overview">
+            Overview
+          </button>
+        </li>
+        <li role="presentation">
+          <button class="nav-tabs__btn" 
+                  role="tab" 
+                  id="tab-analytics" 
+                  aria-selected="false" 
+                  aria-controls="view-analytics" 
+                  data-target="view-analytics">
+            Research Analytics
+          </button>
+        </li>
+        <li role="presentation">
+          <button class="nav-tabs__btn" 
+                  role="tab" 
+                  id="tab-shap" 
+                  aria-selected="false" 
+                  aria-controls="view-shap" 
+                  data-target="view-shap">
+            SHAP Explainability
+          </button>
+        </li>
+        <li role="presentation">
+          <button class="nav-tabs__btn" 
+                  role="tab" 
+                  id="tab-prediction" 
+                  aria-selected="false" 
+                  aria-controls="view-prediction" 
+                  data-target="view-prediction">
+            Prediction Studio
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================= -->
+  <main class="main-content" role="main">
+    <div class="container">
+
+      <!-- =====================================================================
+           VIEW 1: OVERVIEW (STAGE 1 - COMPLETE & SUBSTANTIATED)
+           ===================================================================== -->
+      <section id="view-overview" class="view-section is-active" role="tabpanel" aria-labelledby="tab-overview">
+        
+        <!-- Hero Summary -->
+        <div class="hero-overview">
+          <span class="hero-overview__pretitle">
+            <span class="badge__dot" style="background: var(--color-accent); width: 6px; height: 6px; border-radius: 50%;"></span>
+            Academic &amp; Experiential Feature Attribution
+          </span>
+          <h2 class="hero-overview__title">Student Placement Outcome Prediction &amp; Benchmarking</h2>
+          <p class="hero-overview__desc">
+            An empirical machine learning investigation evaluating student placement likelihood and compensation packages. 
+            Trained and benchmarked across 100,000 comprehensive graduate profiles, this console provides transparent access 
+            to verified model metrics, SHAP feature importance rankings, and end-to-end evaluation artifacts.
+          </p>
+        </div>
+
+        <!-- Top 4 Substantiated KPIs Grid -->
+        <div class="kpi-grid">
+          
+          <!-- KPI 1 -->
+          <article class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Dataset Scale</span>
+              <span class="kpi-card__source">raw_placement_data.csv</span>
+            </div>
+            <div class="kpi-card__value">100,000</div>
+            <p class="kpi-card__subtext">
+              26 verified attributes per record with zero missing values, spanning academic, coding, and internship metrics.
+            </p>
+          </article>
+
+          <!-- KPI 2 -->
+          <article class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Ground Truth Balance</span>
+              <span class="kpi-card__source">54,459 / 45,541</span>
+            </div>
+            <div class="kpi-card__value">54.46%</div>
+            <p class="kpi-card__subtext">
+              Observed placement rate in the dataset, establishing a balanced binary classification baseline.
+            </p>
+          </article>
+
+          <!-- KPI 3 -->
+          <article class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Mean Placed Salary</span>
+              <span class="kpi-card__source">Placed Cohort</span>
+            </div>
+            <div class="kpi-card__value">13.32 <span style="font-size: var(--text-lg); font-weight: normal; color: var(--color-text-secondary);">LPA</span></div>
+            <p class="kpi-card__subtext">
+              Verified package distribution for placed students, ranging from 7.11 to 20.44 LPA (median: 13.30 LPA).
+            </p>
+          </article>
+
+          <!-- KPI 4 -->
+          <article class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Peak Model Accuracy</span>
+              <span class="kpi-card__source">xgb_lgbm_comparison.csv</span>
+            </div>
+            <div class="kpi-card__value">56.37%</div>
+            <p class="kpi-card__subtext">
+              Achieved by LightGBM (0.916s train time), closely followed by XGBoost at 56.22% (0.930s train time).
+            </p>
+          </article>
+
+        </div>
+
+        <!-- Research Pillars -->
+        <div class="section-title-wrap">
+          <h3 class="section-title">Research Architecture &amp; Methodology</h3>
+          <p class="section-desc">The project structure follows a modular, reproducible machine learning lifecycle.</p>
+        </div>
+
+        <div class="pillars-grid">
+          
+          <div class="pillar-card">
+            <div class="pillar-card__icon" aria-hidden="true">📊</div>
+            <h4 class="pillar-card__title">Data Ingestion &amp; EDA</h4>
+            <p class="pillar-card__text">
+              Automated schema validation via <code>ingest.py</code> verifying required features. 
+              Comprehensive exploratory data analysis in <code>eda.py</code> measuring correlations, class distributions, 
+              and outlier bounds across 100k student observations.
+            </p>
+            <div class="pillar-card__footer">
+              <span>Source: <code>src/data/</code></span>
+              <span>26 Features</span>
+            </div>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-card__icon" aria-hidden="true">⚙️</div>
+            <h4 class="pillar-card__title">Multi-Model Benchmarking</h4>
+            <p class="pillar-card__text">
+              Systematic evaluation of 9 distinct algorithms: tree ensembles (XGBoost, LightGBM, Random Forest), 
+              pruned Decision Trees (CCP), linear equations (Normal Equations OLS, Gradient Descent, Ridge), 
+              and unsupervised clustering (K-Means, Agglomerative, DBSCAN).
+            </p>
+            <div class="pillar-card__footer">
+              <span>Source: <code>src/models/</code></span>
+              <span>9 Algorithms</span>
+            </div>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-card__icon" aria-hidden="true">🔍</div>
+            <h4 class="pillar-card__title">Explainability &amp; SHAP</h4>
+            <p class="pillar-card__text">
+              Rigorous model interpretation using <code>shap.TreeExplainer</code>. 
+              Uncovered that operational experience (backlogs, internships, projects, coding score) 
+              substantially outweighs institutional branding (college tier, branch) in predicting outcomes.
+            </p>
+            <div class="pillar-card__footer">
+              <span>Source: <code>reports/figures/</code></span>
+              <span>27 Visual Artifacts</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Pipeline Inventory Table -->
+        <div class="pipeline-card">
+          <div class="section-title-wrap" style="margin-bottom: var(--space-2);">
+            <h4 class="section-title">Verified Repository Pipeline Inventory</h4>
+            <p class="section-desc">Every component is directly mapped to source code committed in the GitHub repository.</p>
+          </div>
+
+          <table class="pipeline-table" aria-label="Pipeline Inventory Table">
+            <thead>
+              <tr>
+                <th scope="col">Pipeline Phase</th>
+                <th scope="col">Source Script</th>
+                <th scope="col">Primary Functionality</th>
+                <th scope="col">Verified Artifact Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ingestion &amp; Schema</strong></td>
+                <td><code>src/data/ingest.py</code></td>
+                <td>Column integrity check &amp; shape validation</td>
+                <td>Validated 100k records DataFrame</td>
+              </tr>
+              <tr>
+                <td><strong>Exploratory Analysis</strong></td>
+                <td><code>src/data/eda.py</code></td>
+                <td>Structural profiling, outliers &amp; correlations</td>
+                <td><code>correlation_heatmap.png</code>, <code>pairplot_features.png</code></td>
+              </tr>
+              <tr>
+                <td><strong>Ensemble Modeling</strong></td>
+                <td><code>src/models/xgb_lgbm.py</code></td>
+                <td>XGBoost vs. LightGBM comparative study</td>
+                <td><code>xgb_lightgbm_comparison.csv</code> (56.37% vs 56.22%)</td>
+              </tr>
+              <tr>
+                <td><strong>Feature Attribution</strong></td>
+                <td><code>src/models/xgb_lgbm.py</code></td>
+                <td>SHAP values &amp; summary plots extraction</td>
+                <td><code>xgboost_shap_feature_importance.csv</code> (13 features)</td>
+              </tr>
+              <tr>
+                <td><strong>Tree Regularization</strong></td>
+                <td><code>src/models/decision_tree.py</code></td>
+                <td>Cost-complexity pruning &amp; depth analysis</td>
+                <td><code>decision_tree_ccp.png</code>, <code>decision_tree_depth.png</code></td>
+              </tr>
+              <tr>
+                <td><strong>Analytical Regression</strong></td>
+                <td><code>src/models/linear_regression_ls.py</code></td>
+                <td>Normal Equations closed-form least squares</td>
+                <td><code>linear_regression_3d_plane.png</code>, <code>scatter_cgpa_salary.png</code></td>
+              </tr>
+              <tr>
+                <td><strong>Unsupervised Clustering</strong></td>
+                <td><code>src/models/clustering.py</code></td>
+                <td>K-Means, Agglomerative &amp; DBSCAN profiling</td>
+                <td><code>clustering_comparison.csv</code> (K-Means silhouette: 0.1098)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Core System Architecture & Modules -->
+        <div class="roadmap-wrap">
+          <div class="section-title-wrap" style="margin-bottom: 0;">
+            <h4 class="section-title">Core System Architecture</h4>
+            <p class="section-desc">Modular research architecture uniting statistical cohorts, tree ensemble benchmarks, and interpretability.</p>
+          </div>
+
+          <div class="roadmap-grid">
+            <div class="roadmap-step is-completed">
+              <span class="roadmap-step__badge">Foundation</span>
+              <h5 class="roadmap-step__title">Dataset &amp; Provenance</h5>
+              <p class="roadmap-step__desc">100k verified multi-attribute student profiles with balanced ground-truth placement outcomes.</p>
+            </div>
+
+            <div class="roadmap-step is-completed">
+              <span class="roadmap-step__badge">Benchmarking</span>
+              <h5 class="roadmap-step__title">Ensemble &amp; Clustering</h5>
+              <p class="roadmap-step__desc">Comparative evaluation of LightGBM, XGBoost, and unsupervised student cohort clusters.</p>
+            </div>
+
+            <div class="roadmap-step is-completed">
+              <span class="roadmap-step__badge">Attribution</span>
+              <h5 class="roadmap-step__title">SHAP Explainability</h5>
+              <p class="roadmap-step__desc">TreeSHAP mean absolute feature attribution rankings paired with a 27-figure evidence gallery.</p>
+            </div>
+
+            <div class="roadmap-step is-completed">
+              <span class="roadmap-step__badge">Exploration</span>
+              <h5 class="roadmap-step__title">Factor Studio &amp; API</h5>
+              <p class="roadmap-step__desc">Interactive student profile simulation sandbox paired with typed FastAPI contract schema specifications.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =====================================================================
+           VIEW 2: RESEARCH ANALYTICS (STAGE 2 - VERIFIED COHORTS & BENCHMARKS)
+           ===================================================================== -->
+      <section id="view-analytics" class="view-section" role="tabpanel" aria-labelledby="tab-analytics" hidden>
+        
+        <!-- Section Header -->
+        <div class="section-title-wrap" style="margin-bottom: var(--space-6);">
+          <h2 class="section-title">Research Analytics &amp; Model Benchmarks</h2>
+          <p class="section-desc">Empirical cohort distributions across 100,000 verified student records and comparative benchmark evaluations.</p>
+        </div>
+
+        <!-- Row 1: Placement Outcome & College Tier Distribution -->
+        <div class="analytics-grid-2col">
+          
+          <!-- Card 1: Placement Outcome -->
+          <article class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Placement Distribution</h3>
+              <span class="analytics-card__badge">100,000 Cohort</span>
+            </div>
+            <p class="section-desc" style="margin-bottom: var(--space-4);">Binary ground-truth outcome across all candidate profiles.</p>
+            <div id="chart-placement-donut"></div>
+          </article>
+
+          <!-- Card 2: College Tier Ratios -->
+          <article class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">College Tier Distribution</h3>
+              <span class="analytics-card__badge">3 Tiers</span>
+            </div>
+            <p class="section-desc" style="margin-bottom: var(--space-4);">Student proportion across institutional tiers and observed placement rates.</p>
+            <div id="chart-tier-distribution"></div>
+          </article>
+
+        </div>
+
+        <!-- Row 2: Branch-wise Distribution & Placed Salary Histogram -->
+        <div class="analytics-grid-2col">
+          
+          <!-- Card 3: Branch Enrollment -->
+          <article class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Branch-wise Student Distribution</h3>
+              <span class="analytics-card__badge">6 Disciplines</span>
+            </div>
+            <p class="section-desc" style="margin-bottom: var(--space-4);">Student enrollment counts and relative share across engineering disciplines.</p>
+            <div id="chart-branch-distribution"></div>
+          </article>
+
+          <!-- Card 4: Salary Distribution -->
+          <article class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Placed Salary Package Distribution</h3>
+              <span class="analytics-card__badge">54,459 Placed</span>
+            </div>
+            <p class="section-desc" style="margin-bottom: var(--space-4);">Compensation density histogram across 2 LPA incremental brackets (7 to 21 LPA).</p>
+            <div id="chart-salary-distribution"></div>
+          </article>
+
+        </div>
+
+        <!-- Row 3: Supervised & Unsupervised Model Benchmarks -->
+        <div class="analytics-grid-2col">
+          
+          <!-- Card 5: XGBoost vs LightGBM -->
+          <article class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Supervised Boosting Benchmark</h3>
+              <span class="analytics-card__badge">xgb_lightgbm_comparison.csv</span>
+            </div>
+            <p class="section-desc" style="margin-bottom: var(--space-4);">Head-to-head evaluation between LightGBM and XGBoost on 100k samples.</p>
+            <div id="chart-supervised-comparison"></div>
+          </article>
+
+          <!-- Card 6: Clustering Algorithms Comparison -->
+          <article class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Unsupervised Clustering Evaluation</h3>
+              <span class="analytics-card__badge">clustering_comparison.csv</span>
+            </div>
+            <p class="section-desc" style="margin-bottom: var(--space-4);">Comparative clustering metrics evaluating latent cohort separability.</p>
+            <div id="chart-clustering-comparison"></div>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- =====================================================================
+           VIEW 3: SHAP EXPLAINABILITY & VISUAL GALLERY (STAGE 3)
+           ===================================================================== -->
+      <section id="view-shap" class="view-section" role="tabpanel" aria-labelledby="tab-shap" hidden>
+        
+        <!-- Header -->
+        <div class="section-title-wrap" style="margin-bottom: var(--space-6);">
+          <h2 class="section-title">SHAP Feature Attribution &amp; Evidence Gallery</h2>
+          <p class="section-desc">Interpretable Shapley additive explanations from gradient boosting models and searchable visual archive of all 27 research figures.</p>
+        </div>
+
+        <!-- Section 1: Interactive SHAP Feature Importance -->
+        <div class="analytics-card" style="margin-bottom: var(--space-8);">
+          <div class="shap-header-bar">
+            <div>
+              <h3 class="analytics-card__title">Mean Absolute SHAP Feature Attribution</h3>
+              <p class="section-desc" style="margin-top: 2px;">Global feature magnitude across 100,000 test observations.</p>
+            </div>
+            <div class="shap-model-switcher" role="radiogroup" aria-label="Select Model for SHAP Attribution">
+              <button class="shap-model-btn is-active" data-model="xgboost" role="radio" aria-checked="true">XGBoost SHAP</button>
+              <button class="shap-model-btn" data-model="lightgbm" role="radio" aria-checked="false">LightGBM SHAP</button>
+            </div>
+          </div>
+
+          <!-- Interactive Bars Container -->
+          <div id="shap-bars-container" class="shap-bars-container" aria-label="SHAP feature importance ranking"></div>
+
+          <!-- Research Insights Callout Cards -->
+          <div class="shap-insights-grid">
+            <div class="shap-insight-card">
+              <h4 class="shap-insight-card__title"><span>📊</span> Highest Attribution Magnitude: Backlogs</h4>
+              <p class="shap-insight-card__desc">
+                Active backlogs exhibited the highest Mean Absolute SHAP value across both models: <strong>0.1405</strong> (XGBoost) and <strong>0.1304</strong> (LightGBM), indicating this feature had the largest overall attribution magnitude in the tree ensemble evaluations.
+              </p>
+            </div>
+            <div class="shap-insight-card">
+              <h4 class="shap-insight-card__title"><span>📈</span> High Attribution: Practical Experience &amp; Skills</h4>
+              <p class="shap-insight-card__desc">
+                Internship count (<strong>0.0911</strong>), projects completed (<strong>0.0910</strong>), and coding assessment scores (<strong>0.0896</strong>) form the second highest attribution cluster, showing substantial influence on model output variance.
+              </p>
+            </div>
+            <div class="shap-insight-card">
+              <h4 class="shap-insight-card__title"><span>📉</span> Lowest Attribution Magnitude: Tier &amp; Branch</h4>
+              <p class="shap-insight-card__desc">
+                College Tier (<strong>0.0028</strong>) and Branch indicator encodings (&lt; <strong>0.0072</strong>) registered the lowest Mean Absolute SHAP values among all evaluated features in both boosting architectures.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Searchable & Categorized 27-Figure Visual Evidence Gallery -->
+        <div class="analytics-card">
+          <div class="analytics-card__header" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+            <div>
+              <h3 class="analytics-card__title">Research Evidence Gallery</h3>
+              <p class="section-desc" style="margin-top: 2px;">Inspect high-resolution visual evidence generated during model training and evaluation.</p>
+            </div>
+            <span id="gallery-count-badge" class="badge badge--pill">27 of 27 Figures</span>
+          </div>
+
+          <!-- Gallery Filters & Search Bar -->
+          <div class="gallery-controls" style="margin-top: var(--space-4);">
+            <div class="gallery-filters-row">
+              <div class="gallery-filters" role="toolbar" aria-label="Filter gallery by research category">
+                <button class="filter-pill is-active" data-category="all">All Figures (27)</button>
+                <button class="filter-pill" data-category="eda">EDA (4)</button>
+                <button class="filter-pill" data-category="shap">SHAP &amp; Attribution (3)</button>
+                <button class="filter-pill" data-category="trees">Tree Models (6)</button>
+                <button class="filter-pill" data-category="linear">Linear Models (5)</button>
+                <button class="filter-pill" data-category="clustering">Clustering (3)</button>
+                <button class="filter-pill" data-category="segmentation">Image Segmentation (6)</button>
+              </div>
+
+              <div class="gallery-search-wrap">
+                <span class="gallery-search-icon" aria-hidden="true">🔍</span>
+                <input type="text" id="gallery-search-input" class="gallery-search-input" placeholder="Search figures by title, model or metric..." aria-label="Search research figures">
+              </div>
+            </div>
+          </div>
+
+          <!-- Gallery Cards Grid -->
+          <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+
+      </section>
+
+      <!-- =====================================================================
+           VIEW 4: PREDICTION STUDIO (STAGE 4 - INTERACTIVE FACTOR EXPLORER & API)
+           ===================================================================== -->
+      <section id="view-prediction" class="view-section" role="tabpanel" aria-labelledby="tab-prediction" hidden>
+        
+        <!-- Header -->
+        <div class="section-title-wrap" style="margin-bottom: var(--space-4);">
+          <h2 class="section-title">Prediction Studio &amp; API Blueprint</h2>
+          <p class="section-desc">Interactive 8-feature candidate profile builder, SHAP-weighted readiness factor explorer, and production API contract inspector.</p>
+        </div>
+
+        <!-- Prominent Explicit Disclaimer Banner -->
+        <div class="disclaimer-banner" role="alert">
+          <div class="disclaimer-banner__icon" aria-hidden="true">⚠️</div>
+          <div class="disclaimer-banner__content">
+            <span class="disclaimer-banner__title">Client-Side Heuristic Factor Exploration Mode</span>
+            <p class="disclaimer-banner__text">
+              The readiness index below is an exploratory factor score derived from Mean Absolute SHAP feature weights observed in the research. 
+              <strong>It does not execute a trained ML model and does not represent an actual placement probability or validated model prediction.</strong>
+              <br><br>
+              <strong>Directional Assumption Note:</strong> Mean Absolute SHAP values quantify feature attribution magnitude only, not polarity or causality. This heuristic exploration tool applies intuitive directional assumptions (e.g. treating higher technical skills, internships, projects, and fewer backlogs as positive contributors) solely for interactive factor simulation. Live model inference requires an active Python model server.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick-Fill Presets Bar -->
+        <div class="presets-bar">
+          <span class="presets-bar__label">Load Sample Profiles:</span>
+          <button type="button" id="btn-preset-high" class="preset-pill-btn is-active" data-preset="high">High Experience Profile</button>
+          <button type="button" id="btn-preset-balanced" class="preset-pill-btn" data-preset="balanced">Balanced Profile</button>
+          <button type="button" id="btn-preset-atrisk" class="preset-pill-btn" data-preset="atRisk">At-Risk / Low Experience</button>
+        </div>
+
+        <!-- 2-Column Grid: Form Controls vs Factor Explorer -->
+        <div class="studio-grid">
+          
+          <!-- Left Column: 8-Feature Profile Builder -->
+          <div class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Candidate Profile Attributes</h3>
+              <span class="analytics-card__badge">8 Features</span>
+            </div>
+
+            <form class="studio-form" onsubmit="return false;" aria-label="Student Candidate Profile Form">
+              
+              <!-- 1. Academic Discipline (Branch) -->
+              <div class="form-group">
+                <label for="input-branch" class="form-label">
+                  <span>Engineering Discipline (Branch)</span>
+                  <span class="form-label__hint">Feature 1 of 8</span>
+                </label>
+                <select id="input-branch" class="form-select">
+                  <option value="CSE">Computer Science &amp; Engineering (CSE)</option>
+                  <option value="IT">Information Technology (IT)</option>
+                  <option value="ECE">Electronics &amp; Communication (ECE)</option>
+                  <option value="EEE">Electrical &amp; Electronics (EEE)</option>
+                  <option value="Mechanical">Mechanical Engineering</option>
+                  <option value="Civil">Civil Engineering</option>
+                </select>
+              </div>
+
+              <!-- 2. College Institutional Tier -->
+              <div class="form-group">
+                <label class="form-label">
+                  <span>College Institutional Tier</span>
+                  <span class="form-label__hint">Feature 2 of 8</span>
+                </label>
+                <div class="radio-chips-group" role="radiogroup" aria-label="College Tier">
+                  <div class="radio-chip">
+                    <input type="radio" id="tier-1" name="input-tier" value="1" checked>
+                    <label for="tier-1">Tier 1</label>
+                  </div>
+                  <div class="radio-chip">
+                    <input type="radio" id="tier-2" name="input-tier" value="2">
+                    <label for="tier-2">Tier 2</label>
+                  </div>
+                  <div class="radio-chip">
+                    <input type="radio" id="tier-3" name="input-tier" value="3">
+                    <label for="tier-3">Tier 3</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Current CGPA & 4. Active Backlogs -->
+              <div class="form-row-2col">
+                <div class="form-group">
+                  <label for="input-cgpa" class="form-label">
+                    <span>Current CGPA</span>
+                    <span class="form-label__hint">5.00 – 10.00</span>
+                  </label>
+                  <div class="slider-control-wrap">
+                    <input type="range" id="slider-cgpa" class="range-slider" min="5.0" max="10.0" step="0.05" value="8.65" aria-label="CGPA slider">
+                    <input type="number" id="input-cgpa" class="number-input-sm" min="5.0" max="10.0" step="0.05" value="8.65" aria-label="CGPA numeric input">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-backlogs" class="form-label">
+                    <span>Active Backlogs</span>
+                    <span class="form-label__hint">0 – 5</span>
+                  </label>
+                  <div class="stepper-wrap">
+                    <button type="button" id="btn-backlogs-dec" class="stepper-btn" aria-label="Decrease backlogs">−</button>
+                    <input type="number" id="input-backlogs" class="stepper-val-input" min="0" max="5" value="0" readonly aria-label="Active backlogs count">
+                    <button type="button" id="btn-backlogs-inc" class="stepper-btn" aria-label="Increase backlogs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Coding Skill Score & 6. Communication Score -->
+              <div class="form-row-2col">
+                <div class="form-group">
+                  <label for="input-coding" class="form-label">
+                    <span>Coding Assessment Score</span>
+                    <span class="form-label__hint">0 – 100</span>
+                  </label>
+                  <div class="slider-control-wrap">
+                    <input type="range" id="slider-coding" class="range-slider" min="0" max="100" step="1" value="88" aria-label="Coding score slider">
+                    <input type="number" id="input-coding" class="number-input-sm" min="0" max="100" step="1" value="88" aria-label="Coding score numeric input">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-comm" class="form-label">
+                    <span>Communication Score</span>
+                    <span class="form-label__hint">0 – 100</span>
+                  </label>
+                  <div class="slider-control-wrap">
+                    <input type="range" id="slider-comm" class="range-slider" min="0" max="100" step="1" value="82" aria-label="Communication score slider">
+                    <input type="number" id="input-comm" class="number-input-sm" min="0" max="100" step="1" value="82" aria-label="Communication score numeric input">
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7. Internships Count & 8. Projects Count -->
+              <div class="form-row-2col">
+                <div class="form-group">
+                  <label for="input-internships" class="form-label">
+                    <span>Internships Completed</span>
+                    <span class="form-label__hint">0 – 8</span>
+                  </label>
+                  <div class="stepper-wrap">
+                    <button type="button" id="btn-internships-dec" class="stepper-btn" aria-label="Decrease internships">−</button>
+                    <input type="number" id="input-internships" class="stepper-val-input" min="0" max="8" value="3" readonly aria-label="Internships count">
+                    <button type="button" id="btn-internships-inc" class="stepper-btn" aria-label="Increase internships">+</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-projects" class="form-label">
+                    <span>Major Projects Count</span>
+                    <span class="form-label__hint">0 – 9</span>
+                  </label>
+                  <div class="stepper-wrap">
+                    <button type="button" id="btn-projects-dec" class="stepper-btn" aria-label="Decrease projects">−</button>
+                    <input type="number" id="input-projects" class="stepper-val-input" min="0" max="9" value="5" readonly aria-label="Projects count">
+                    <button type="button" id="btn-projects-inc" class="stepper-btn" aria-label="Increase projects">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Controls: Test Candidate Profile & Reset Profile -->
+              <div class="studio-form__actions">
+                <button type="button" id="btn-test-profile" class="btn-primary-action" aria-label="Test candidate profile with heuristic simulation">
+                  <span class="btn-action-icon" aria-hidden="true">⚡</span> Test Candidate Profile
+                </button>
+                <button type="button" id="btn-reset-profile" class="btn-secondary-action" aria-label="Reset candidate profile to baseline default">
+                  <span class="btn-action-icon" aria-hidden="true">↺</span> Reset Profile
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- Right Column: Weighted Factor Exploration Tool -->
+          <div class="analytics-card">
+            <div class="analytics-card__header">
+              <h3 class="analytics-card__title">Weighted Factor Exploration</h3>
+              <span class="analytics-card__badge">SHAP-Derived Weights</span>
+            </div>
+
+            <!-- Evaluation Status Bar -->
+            <div id="eval-status-bar" class="eval-status-bar" role="status" aria-live="polite">
+              <div class="eval-status-left">
+                <span class="status-indicator-dot" aria-hidden="true"></span>
+                <span id="eval-status-badge" class="eval-status-badge">CLIENT-SIDE HEURISTIC SIMULATION</span>
+              </div>
+              <span id="eval-status-timestamp" class="eval-status-time">Live Evaluation Ready</span>
+            </div>
+
+            <!-- Heuristic Gauge Display -->
+            <div class="heuristic-score-panel">
+              <div class="heuristic-gauge-wrap">
+                <svg class="heuristic-gauge-svg" width="130" height="130" viewBox="0 0 100 100" role="img" aria-label="Heuristic readiness factor gauge">
+                  <circle class="heuristic-gauge-bg" cx="50" cy="50" r="45" fill="none" stroke-width="8"></circle>
+                  <circle id="heuristic-score-fill" class="heuristic-gauge-fill" cx="50" cy="50" r="45" fill="none" stroke-width="8" stroke-dasharray="282.7" stroke-dashoffset="28.2"></circle>
+                </svg>
+                <div class="heuristic-gauge-center" aria-hidden="true">
+                  <span id="heuristic-score-val" class="heuristic-gauge-num">88</span>
+                  <span class="heuristic-gauge-scale">/ 100 INDEX</span>
+                </div>
+              </div>
+
+              <div id="heuristic-tier-label" class="heuristic-tier-badge">High Readiness Band (Exploratory)</div>
+              <p class="heuristic-panel-desc">
+                Exploratory index calculated by weighting the 8 active profile inputs proportionally to their Mean Absolute SHAP importance.
+              </p>
+            </div>
+
+            <!-- Simulation Analysis Summary Card -->
+            <div id="eval-summary-card" class="eval-summary-card" aria-label="Simulation Analysis Summary">
+              <div class="eval-summary-header">
+                <span class="eval-summary-title">Simulation Evaluation Summary</span>
+                <span id="eval-summary-band-pill" class="badge badge--pill">High Readiness</span>
+              </div>
+              <p id="eval-summary-desc" class="eval-summary-desc">
+                Profile evaluated: Zero backlogs (+30 pts) and strong coding score provide primary readiness weight.
+              </p>
+            </div>
+
+            <!-- Factor Breakdown Bars -->
+            <div class="factor-breakdown-list">
+              <div class="factor-row">
+                <div class="factor-row__header">
+                  <span class="factor-row__name">Backlogs Profile (Max 30 pts)</span>
+                  <span class="factor-row__val">30 / 30 pts</span>
+                </div>
+                <div class="factor-row__track">
+                  <div id="bar-bd-backlogs" class="factor-row__fill" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div class="factor-row">
+                <div class="factor-row__header">
+                  <span class="factor-row__name">Internships Experience (Max 20 pts)</span>
+                  <span class="factor-row__val">15 / 20 pts</span>
+                </div>
+                <div class="factor-row__track">
+                  <div id="bar-bd-internships" class="factor-row__fill" style="width: 75%;"></div>
+                </div>
+              </div>
+
+              <div class="factor-row">
+                <div class="factor-row__header">
+                  <span class="factor-row__name">Projects Portfolio (Max 15 pts)</span>
+                  <span class="factor-row__val">15 / 15 pts</span>
+                </div>
+                <div class="factor-row__track">
+                  <div id="bar-bd-projects" class="factor-row__fill" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div class="factor-row">
+                <div class="factor-row__header">
+                  <span class="factor-row__name">Coding Technical Score (Max 15 pts)</span>
+                  <span class="factor-row__val">13 / 15 pts</span>
+                </div>
+                <div class="factor-row__track">
+                  <div id="bar-bd-coding" class="factor-row__fill" style="width: 88%;"></div>
+                </div>
+              </div>
+
+              <div class="factor-row">
+                <div class="factor-row__header">
+                  <span class="factor-row__name">Communication Readiness (Max 10 pts)</span>
+                  <span class="factor-row__val">8 / 10 pts</span>
+                </div>
+                <div class="factor-row__track">
+                  <div id="bar-bd-comm" class="factor-row__fill" style="width: 82%;"></div>
+                </div>
+              </div>
+
+              <div class="factor-row">
+                <div class="factor-row__header">
+                  <span class="factor-row__name">Academic Baseline (CGPA &amp; Tier) (Max 10 pts)</span>
+                  <span class="factor-row__val">8 / 10 pts</span>
+                </div>
+                <div class="factor-row__track">
+                  <div id="bar-bd-academics" class="factor-row__fill" style="width: 78%;"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Section 3: Proposed API Specification -->
+        <div class="analytics-card">
+          <div class="analytics-card__header">
+            <div>
+              <h3 class="analytics-card__title">Proposed REST API Specification</h3>
+              <p class="section-desc" style="margin-top: 2px;">Target integration contract for future FastAPI model server deployment at <code>src/api/</code>.</p>
+            </div>
+            <span class="api-method-pill">POST /api/v1/predict</span>
+          </div>
+
+          <div class="studio-grid" style="margin-bottom: 0;">
+            <!-- Live Request Payload -->
+            <div class="api-preview-card">
+              <div class="api-preview-header">
+                <span class="badge badge--pill">Live Request Body (JSON)</span>
+                <button type="button" id="btn-copy-json" class="btn-copy-code" aria-label="Copy JSON request payload">Copy JSON</button>
+              </div>
+              <pre class="api-code-block"><code id="api-json-request"></code></pre>
+            </div>
+
+            <!-- Expected Server Response Specification -->
+            <div class="api-preview-card">
+              <div class="api-preview-header">
+                <span class="badge badge--pill">Proposed Response Schema (Specification)</span>
+                <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--color-text-muted);">Design Contract</span>
+              </div>
+              <pre class="api-code-block"><code>{
+  "status": "string (e.g., 'success')",
+  "model_version": "string (e.g., 'LightGBM_Classifier_v1')",
+  "predicted_class": "integer (0: Not Placed, 1: Placed)",
+  "class_probability": "float (0.0 to 1.0, future server-generated confidence)",
+  "schema_version": "1.0.0"
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       APP FOOTER
+       ========================================================================= -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="container app-footer__inner">
+      <p>Placement Prediction ML Research Console &bull; Standalone Project Demo</p>
+      <p style="color: var(--color-text-muted);">
+        Repository: <a href="https://github.com/mokshithmiryalamk/Placement_Predict_ML" target="_blank" rel="noopener noreferrer">mokshithmiryalamk/Placement_Predict_ML</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       RESEARCH FIGURE INSPECTOR MODAL
+       ========================================================================= -->
+  <div id="figure-modal" class="figure-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title">
+    <div class="figure-modal__backdrop" aria-hidden="true"></div>
+    <div class="figure-modal__container" role="document">
+      
+      <div class="figure-modal__header">
+        <div class="figure-modal__title-area">
+          <div class="figure-modal__meta">
+            <span id="modal-category" class="badge badge--pill">Category</span>
+            <span id="modal-filename" class="gallery-card__filename">Filename.png</span>
+          </div>
+          <h3 id="modal-title" class="figure-modal__title">Figure Title</h3>
+        </div>
+        <button id="modal-close-btn" class="figure-modal__close-btn" aria-label="Close modal viewer">✕</button>
+      </div>
+
+      <div class="figure-modal__body">
+        <img id="modal-img" src="" alt="Full resolution research figure" class="figure-modal__img">
+      </div>
+
+      <div class="figure-modal__footer">
+        <p id="modal-desc" class="figure-modal__desc"></p>
+        <div class="figure-modal__nav">
+          <button id="modal-prev-btn" class="figure-modal__nav-btn" aria-label="Previous figure">← Previous</button>
+          <span id="modal-counter" class="figure-modal__counter">1 of 27</span>
+          <button id="modal-next-btn" class="figure-modal__nav-btn" aria-label="Next figure">Next →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/analytics-charts.js"></script>
+  <script src="js/shap-gallery.js"></script>
+  <script src="js/prediction-studio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
