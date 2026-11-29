@@ -315,9 +315,9 @@
             </div>
 
             <div class="roadmap-step is-completed">
-              <span class="roadmap-step__badge">Exploration</span>
-              <h5 class="roadmap-step__title">Factor Studio &amp; API</h5>
-              <p class="roadmap-step__desc">Interactive student profile simulation sandbox paired with typed FastAPI contract schema specifications.</p>
+              <span class="roadmap-step__badge">Inference</span>
+              <h5 class="roadmap-step__title">Prediction Studio &amp; API</h5>
+              <p class="roadmap-step__desc">Interactive 8-feature candidate profile builder connected to live FastAPI LightGBM inference and exploratory factor scoring.</p>
             </div>
           </div>
         </div>
@@ -505,20 +505,19 @@
         
         <!-- Header -->
         <div class="section-title-wrap" style="margin-bottom: var(--space-4);">
-          <h2 class="section-title">Prediction Studio &amp; API Blueprint</h2>
-          <p class="section-desc">Interactive 8-feature candidate profile builder, SHAP-weighted readiness factor explorer, and production API contract inspector.</p>
+          <h2 class="section-title">Prediction Studio &amp; Live ML Inference</h2>
+          <p class="section-desc">Interactive 8-feature candidate profile builder, live LightGBM model inference, exploratory factor score, and REST API inspector.</p>
         </div>
 
-        <!-- Prominent Explicit Disclaimer Banner -->
-        <div class="disclaimer-banner" role="alert">
-          <div class="disclaimer-banner__icon" aria-hidden="true">⚠️</div>
+        <!-- Prominent Educational & Methodological Disclaimer Banner -->
+        <div class="disclaimer-banner" role="note" aria-label="Educational Research Disclaimer">
+          <div class="disclaimer-banner__icon" aria-hidden="true">ℹ️</div>
           <div class="disclaimer-banner__content">
-            <span class="disclaimer-banner__title">Client-Side Heuristic Factor Exploration Mode</span>
+            <span class="disclaimer-banner__title">Academic ML Research Demonstration — Not a Hiring or Recruitment Tool</span>
             <p class="disclaimer-banner__text">
-              The readiness index below is an exploratory factor score derived from Mean Absolute SHAP feature weights observed in the research. 
-              <strong>It does not execute a trained ML model and does not represent an actual placement probability or validated model prediction.</strong>
+              Live predictions execute the reproduced <code>LightGBM_Classifier_v1</code> model (held-out accuracy: <strong>56.37%</strong> vs. <strong>54.46%</strong> majority baseline; ROC-AUC: <strong>0.567106</strong>). Due to limited predictive signal in the academic dataset, outputs are <strong>not</strong> a validated estimate of individual employment prospects and must not be used for recruitment, candidate screening, or hiring decisions. Submitted profiles are not stored.
               <br><br>
-              <strong>Directional Assumption Note:</strong> Mean Absolute SHAP values quantify feature attribution magnitude only, not polarity or causality. This heuristic exploration tool applies intuitive directional assumptions (e.g. treating higher technical skills, internships, projects, and fewer backlogs as positive contributors) solely for interactive factor simulation. Live model inference requires an active Python model server.
+              <strong>Exploratory Factor Score Note:</strong> The client-side heuristic panel uses Mean Absolute SHAP magnitudes (which measure attribution magnitude only, not direction or causality) with intuitive directional weights strictly for exploratory comparison, separate from live ML inference.
             </p>
           </div>
         </div>
@@ -661,7 +660,7 @@
 
               <!-- Action Controls: Test Candidate Profile & Reset Profile -->
               <div class="studio-form__actions">
-                <button type="button" id="btn-test-profile" class="btn-primary-action" aria-label="Test candidate profile with heuristic simulation">
+                <button type="button" id="btn-test-profile" class="btn-primary-action" aria-label="Run live LightGBM inference for candidate profile">
                   <span class="btn-action-icon" aria-hidden="true">⚡</span> Test Candidate Profile
                 </button>
                 <button type="button" id="btn-reset-profile" class="btn-secondary-action" aria-label="Reset candidate profile to baseline default">
@@ -672,12 +671,66 @@
             </form>
           </div>
 
-          <!-- Right Column: Weighted Factor Exploration Tool -->
-          <div class="analytics-card">
-            <div class="analytics-card__header">
-              <h3 class="analytics-card__title">Weighted Factor Exploration</h3>
-              <span class="analytics-card__badge">SHAP-Derived Weights</span>
+          <!-- Right Column: Live ML Prediction + Exploratory Factor Score -->
+          <div class="studio-results-stack">
+
+            <!-- Panel A: Genuine Live LightGBM Prediction -->
+            <div class="analytics-card ml-prediction-card" id="ml-prediction-card">
+              <div class="analytics-card__header">
+                <h3 class="analytics-card__title">Live ML Model Prediction</h3>
+                <span id="ml-model-badge" class="analytics-card__badge">LightGBM_Classifier_v1</span>
+              </div>
+
+              <div id="ml-status-bar" class="eval-status-bar ml-status-bar" role="status" aria-live="polite">
+                <div class="eval-status-left">
+                  <span id="ml-status-dot" class="status-indicator-dot" aria-hidden="true"></span>
+                  <span id="ml-status-text" class="eval-status-badge">READY FOR LIVE INFERENCE</span>
+                </div>
+                <span id="ml-status-time" class="eval-status-time">Click Test Candidate Profile</span>
+              </div>
+
+              <div id="ml-stale-notice" class="ml-stale-notice" hidden role="status">
+                Profile modified — displayed prediction is from the previous profile. Click <strong>Test Candidate Profile</strong> to run updated inference.
+              </div>
+
+              <div id="ml-error-box" class="ml-error-box" hidden role="alert">
+                <p id="ml-error-msg" class="ml-error-msg"></p>
+                <button type="button" id="btn-retry-predict" class="btn-retry-action">Retry Inference</button>
+              </div>
+
+              <div id="ml-result-grid" class="ml-result-grid">
+                <div class="ml-metric-tile ml-metric-tile--outcome">
+                  <span class="ml-metric-tile__label">Predicted Outcome</span>
+                  <span id="ml-predicted-label" class="ml-metric-tile__value">—</span>
+                  <span id="ml-predicted-class-sub" class="ml-metric-tile__sub">Awaiting live inference</span>
+                </div>
+
+                <div class="ml-metric-tile">
+                  <span class="ml-metric-tile__label">Placement Probability</span>
+                  <span id="ml-placement-prob" class="ml-metric-tile__value">—</span>
+                  <span class="ml-metric-tile__sub">P(Placed = 1) from model</span>
+                </div>
+
+                <div class="ml-metric-tile">
+                  <span class="ml-metric-tile__label">Predicted Class Probability</span>
+                  <span id="ml-class-prob" class="ml-metric-tile__value">—</span>
+                  <span class="ml-metric-tile__sub">Model confidence for returned class</span>
+                </div>
+
+                <div class="ml-metric-tile">
+                  <span class="ml-metric-tile__label">Model &amp; Schema</span>
+                  <span id="ml-model-version-val" class="ml-metric-tile__value ml-metric-tile__value--mono">—</span>
+                  <span id="ml-schema-version-sub" class="ml-metric-tile__sub">Stateless FastAPI endpoint</span>
+                </div>
+              </div>
             </div>
+
+            <!-- Panel B: Preserved Client-Side Heuristic -->
+            <div class="analytics-card">
+              <div class="analytics-card__header">
+                <h3 class="analytics-card__title">Exploratory Factor Score — Client-Side Heuristic</h3>
+                <span class="analytics-card__badge">SHAP-Derived Weights</span>
+              </div>
 
             <!-- Evaluation Status Bar -->
             <div id="eval-status-bar" class="eval-status-bar" role="status" aria-live="polite">
@@ -782,15 +835,16 @@
             </div>
 
           </div>
+          </div>
 
         </div>
 
-        <!-- Section 3: Proposed API Specification -->
+        <!-- Section 3: Live API Contract & Response Inspector -->
         <div class="analytics-card">
           <div class="analytics-card__header">
             <div>
-              <h3 class="analytics-card__title">Proposed REST API Specification</h3>
-              <p class="section-desc" style="margin-top: 2px;">Target integration contract for future FastAPI model server deployment at <code>src/api/</code>.</p>
+              <h3 class="analytics-card__title">FastAPI Inference Contract &amp; Live Inspector</h3>
+              <p class="section-desc" style="margin-top: 2px;">Active stateless LightGBM inference endpoint served from <code>src/api/main.py</code>.</p>
             </div>
             <span class="api-method-pill">POST /api/v1/predict</span>
           </div>
@@ -805,17 +859,19 @@
               <pre class="api-code-block"><code id="api-json-request"></code></pre>
             </div>
 
-            <!-- Expected Server Response Specification -->
+            <!-- Implemented Response Schema & Live Server Response -->
             <div class="api-preview-card">
               <div class="api-preview-header">
-                <span class="badge badge--pill">Proposed Response Schema (Specification)</span>
-                <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--color-text-muted);">Design Contract</span>
+                <span id="api-response-badge" class="badge badge--pill">Response Schema (v1.0.0)</span>
+                <span id="api-response-mode-label" style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--color-text-muted);">Implemented Contract</span>
               </div>
-              <pre class="api-code-block"><code>{
-  "status": "string (e.g., 'success')",
-  "model_version": "string (e.g., 'LightGBM_Classifier_v1')",
+              <pre class="api-code-block"><code id="api-json-response">{
+  "status": "success",
+  "model_version": "LightGBM_Classifier_v1",
   "predicted_class": "integer (0: Not Placed, 1: Placed)",
-  "class_probability": "float (0.0 to 1.0, future server-generated confidence)",
+  "predicted_label": "string ('Not Placed' | 'Placed')",
+  "class_probability": "float (probability of returned predicted_class)",
+  "placement_probability": "float (probability of class 1: Placed)",
   "schema_version": "1.0.0"
 }</code></pre>
             </div>
@@ -874,6 +930,7 @@
   </div>
 
   <!-- Scripts -->
+  <script src="js/config.js"></script>
   <script src="js/analytics-charts.js"></script>
   <script src="js/shap-gallery.js"></script>
   <script src="js/prediction-studio.js"></script>

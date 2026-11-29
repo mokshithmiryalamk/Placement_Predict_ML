@@ -266,3 +266,33 @@ def test_safe_error_response_no_leak() -> None:
         assert resp.json() == {"detail": "Internal server error during request processing."}
         assert "secret" not in resp.text
         assert "internal" not in resp.text
+
+
+def test_health_degraded_when_metadata_corrupted(tmp_path: Path) -> None:
+    bad_meta = tmp_path / "bad_metadata.json"
+    bad_meta.write_text(
+        '{"encoded_feature_order": ["cgpa"], "model_version": "bad"}',
+        encoding="utf-8",
+    )
+    bad_predictor = PlacementPredictor(
+        model_path=DEFAULT_MODEL_PATH,
+        metadata_path=bad_meta,
+    )
+    app = create_app(predictor=bad_predictor)
+    with TestClient(app) as bad_client:
+        health = bad_client.get("/health")
+        assert health.status_code == 200
+        assert health.json()["status"] == "degraded"
+        assert health.json()["model_loaded"] is False
+
+
+def test_cors_allows_local_frontend_origin(client: TestClient) -> None:
+    resp = client.options(
+        "/api/v1/predict",
+        headers={
+            "Origin": "http://127.0.0.1:5500",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-origin") == "http://127.0.0.1:5500"

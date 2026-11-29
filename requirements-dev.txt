@@ -1,0 +1,4 @@
+-r requirements-inference.txt
+pandas==2.1.1
+pytest==7.4.2
+httpx==0.24.1

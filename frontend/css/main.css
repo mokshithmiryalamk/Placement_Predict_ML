@@ -2408,3 +2408,194 @@ select:focus-visible {
 }
 
 
+
+/* ==========================================================================
+   STAGE 2: LIVE ML PREDICTION PANEL & STATES
+   ========================================================================== */
+.studio-results-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.ml-prediction-card {
+  border-color: var(--color-border-hover);
+}
+
+.ml-status-bar.is-loading {
+  border-color: var(--color-accent);
+}
+
+.ml-status-bar.is-loading .status-indicator-dot {
+  background-color: var(--color-warning);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.ml-status-bar.is-success {
+  border-color: rgba(126, 203, 138, 0.45);
+}
+
+.ml-status-bar.is-success .status-indicator-dot {
+  background-color: var(--color-success);
+}
+
+.ml-status-bar.is-stale {
+  border-color: rgba(212, 170, 91, 0.45);
+}
+
+.ml-status-bar.is-stale .status-indicator-dot {
+  background-color: var(--color-warning);
+}
+
+.ml-status-bar.is-error {
+  border-color: rgba(224, 108, 117, 0.5);
+}
+
+.ml-status-bar.is-error .status-indicator-dot {
+  background-color: #e06c75;
+}
+
+.ml-stale-notice {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  border: 1px solid rgba(212, 170, 91, 0.35);
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.ml-error-box {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgba(224, 108, 117, 0.12);
+  border: 1px solid rgba(224, 108, 117, 0.4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ml-error-box[hidden],
+.ml-stale-notice[hidden] {
+  display: none;
+}
+
+.ml-error-msg {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  flex: 1 1 220px;
+}
+
+.btn-retry-action {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-hover);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-heading);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-retry-action:hover,
+.btn-retry-action:focus-visible {
+  background: var(--color-accent-dim);
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.ml-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.ml-metric-tile {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ml-metric-tile--outcome.is-placed {
+  border-color: rgba(126, 203, 138, 0.45);
+  background: var(--color-success-bg);
+}
+
+.ml-metric-tile--outcome.is-not-placed {
+  border-color: rgba(212, 170, 91, 0.45);
+  background: var(--color-warning-bg);
+}
+
+.ml-metric-tile__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.ml-metric-tile__value {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-heading);
+  word-break: break-word;
+}
+
+.ml-metric-tile__value--mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.ml-metric-tile__sub {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+.btn-primary-action:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .ml-result-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive overflow containment for grid cards and code blocks */
+.analytics-grid-2col,
+.studio-grid {
+  min-width: 0;
+}
+
+.analytics-card,
+.api-preview-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.api-code-block {
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.clustering-table-wrap,
+.salary-histogram {
+  max-width: 100%;
+  overflow-x: auto;
+}

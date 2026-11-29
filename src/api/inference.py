@@ -69,6 +69,12 @@ class PlacementPredictor:
             model = joblib.load(self.model_path)
 
             encoded_order = list(metadata["encoded_feature_order"])
+            if hasattr(model, "n_features_in_") and len(encoded_order) != int(
+                model.n_features_in_
+            ):
+                raise ValueError(
+                    "Metadata encoded_feature_order length does not match model features."
+                )
             classes = [int(c) for c in model.classes_]
             class_to_index = {cls_val: idx for idx, cls_val in enumerate(classes)}
             if 0 not in class_to_index or 1 not in class_to_index:

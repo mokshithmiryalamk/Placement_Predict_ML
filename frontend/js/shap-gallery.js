@@ -326,7 +326,9 @@
 
     // Update active button state
     document.querySelectorAll('.shap-model-btn').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-model') === modelKey);
+      const isActive = btn.getAttribute('data-model') === modelKey;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
     });
   }
 
