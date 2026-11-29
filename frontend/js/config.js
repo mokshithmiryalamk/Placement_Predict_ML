@@ -7,15 +7,14 @@
   'use strict';
 
   const LOCAL_API_BASE_URL = 'http://127.0.0.1:8000';
-  // Production Render HTTPS URL will be configured in Stage 3.
-  const PRODUCTION_API_BASE_URL = '';
+  const PRODUCTION_API_BASE_URL = 'https://placement-prediction-backend-bpqm.onrender.com';
 
   const ENDPOINTS = {
     health: '/health',
     predict: '/api/v1/predict'
   };
 
-  const REQUEST_TIMEOUT_MS = 45000;
+  const REQUEST_TIMEOUT_MS = 60000;
 
   function isLocalEnvironment() {
     if (typeof window === 'undefined' || !window.location) return true;
