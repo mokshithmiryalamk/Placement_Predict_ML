@@ -85,7 +85,7 @@ def test_health_and_predict_when_model_missing(tmp_path: Path) -> None:
     app = create_app(predictor=missing_predictor)
     with TestClient(app) as unready_client:
         health = unready_client.get("/health")
-        assert health.status_code == 200
+        assert health.status_code == 503
         assert health.json() == {
             "status": "degraded",
             "model_loaded": False,
@@ -281,7 +281,7 @@ def test_health_degraded_when_metadata_corrupted(tmp_path: Path) -> None:
     app = create_app(predictor=bad_predictor)
     with TestClient(app) as bad_client:
         health = bad_client.get("/health")
-        assert health.status_code == 200
+        assert health.status_code == 503
         assert health.json()["status"] == "degraded"
         assert health.json()["model_loaded"] is False
 
@@ -296,3 +296,60 @@ def test_cors_allows_local_frontend_origin(client: TestClient) -> None:
     )
     assert resp.status_code == 200
     assert resp.headers.get("access-control-allow-origin") == "http://127.0.0.1:5500"
+
+
+def test_health_degraded_when_feature_order_swapped(tmp_path: Path, metadata: dict) -> None:
+    swapped = list(metadata["encoded_feature_order"])
+    swapped[0], swapped[1] = swapped[1], swapped[0]
+    bad_meta = tmp_path / "swapped_meta.json"
+    bad_meta.write_text(
+        json.dumps(dict(metadata, encoded_feature_order=swapped)),
+        encoding="utf-8",
+    )
+    predictor = PlacementPredictor(model_path=DEFAULT_MODEL_PATH, metadata_path=bad_meta)
+    app = create_app(predictor=predictor)
+    with TestClient(app) as c:
+        health = c.get("/health")
+        assert health.status_code == 503
+        assert health.json()["model_loaded"] is False
+
+
+def test_health_degraded_when_feature_duplicated(tmp_path: Path, metadata: dict) -> None:
+    dup = list(metadata["encoded_feature_order"])
+    dup[-1] = dup[0]
+    bad_meta = tmp_path / "dup_meta.json"
+    bad_meta.write_text(
+        json.dumps(dict(metadata, encoded_feature_order=dup)),
+        encoding="utf-8",
+    )
+    predictor = PlacementPredictor(model_path=DEFAULT_MODEL_PATH, metadata_path=bad_meta)
+    app = create_app(predictor=predictor)
+    with TestClient(app) as c:
+        health = c.get("/health")
+        assert health.status_code == 503
+        assert health.json()["model_loaded"] is False
+
+
+def test_health_degraded_when_artifact_hash_tampered(tmp_path: Path, metadata: dict) -> None:
+    bad_meta = tmp_path / "tampered_meta.json"
+    bad_meta.write_text(
+        json.dumps(dict(metadata, artifact_sha256="0" * 64)),
+        encoding="utf-8",
+    )
+    predictor = PlacementPredictor(model_path=DEFAULT_MODEL_PATH, metadata_path=bad_meta)
+    app = create_app(predictor=predictor)
+    with TestClient(app) as c:
+        health = c.get("/health")
+        assert health.status_code == 503
+        assert health.json()["model_loaded"] is False
+
+
+def test_oversized_payload_rejected(client: TestClient) -> None:
+    huge_branch = "CSE" + (" " * 17000)
+    raw = json.dumps(dict(FRONTEND_PRESETS["high"], branch=huge_branch))
+    resp = client.post(
+        "/api/v1/predict",
+        content=raw,
+        headers={"Content-Type": "application/json"},
+    )
+    assert resp.status_code == 413

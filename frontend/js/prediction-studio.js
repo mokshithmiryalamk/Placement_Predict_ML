@@ -378,6 +378,8 @@
         data = null;
       }
 
+      if (mySeq !== requestSeq) return;
+
       if (!response.ok) {
         if (response.status === 422) {
           const detailMsg = data && Array.isArray(data.detail) && data.detail[0]?.msg

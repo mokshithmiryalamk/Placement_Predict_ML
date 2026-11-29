@@ -33,6 +33,62 @@ def get_allowed_origins() -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
+MAX_PREDICT_BODY_BYTES = 16384
+
+
+class PayloadSizeLimitMiddleware:
+    """Pure ASGI middleware to reject oversized POST /api/v1/predict payloads."""
+
+    def __init__(self, app, max_bytes: int = MAX_PREDICT_BODY_BYTES) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send) -> None:
+        if (
+            scope["type"] == "http"
+            and scope.get("path") == "/api/v1/predict"
+            and scope.get("method") == "POST"
+        ):
+            headers = dict(scope.get("headers", []))
+            raw_len = headers.get(b"content-length")
+            if raw_len and raw_len.isdigit() and int(raw_len) > self.max_bytes:
+                response = JSONResponse(
+                    status_code=413,
+                    content={"detail": "Request payload exceeds maximum allowed size."},
+                )
+                await response(scope, receive, send)
+                return
+
+            total_bytes = 0
+            buffered_messages = []
+            more_body = True
+            while more_body:
+                message = await receive()
+                if message["type"] == "http.request":
+                    total_bytes += len(message.get("body", b""))
+                    if total_bytes > self.max_bytes:
+                        response = JSONResponse(
+                            status_code=413,
+                            content={
+                                "detail": "Request payload exceeds maximum allowed size."
+                            },
+                        )
+                        await response(scope, receive, send)
+                        return
+                buffered_messages.append(message)
+                more_body = message.get("more_body", False)
+
+            msg_iter = iter(buffered_messages)
+
+            async def replay_receive():
+                return next(msg_iter, {"type": "http.disconnect"})
+
+            await self.app(scope, replay_receive, send)
+            return
+
+        await self.app(scope, receive, send)
+
+
 def create_app(predictor: PlacementPredictor | None = None) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     active_predictor = predictor or PlacementPredictor()
@@ -59,6 +115,7 @@ def create_app(predictor: PlacementPredictor | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
     )
+    app.add_middleware(PayloadSizeLimitMiddleware, max_bytes=MAX_PREDICT_BODY_BYTES)
 
     @app.exception_handler(RequestValidationError)
     async def safe_validation_exception_handler(
@@ -89,14 +146,18 @@ def create_app(predictor: PlacementPredictor | None = None) -> FastAPI:
         )
 
     @app.get("/health", response_model=HealthResponse, tags=["Health"])
-    async def health_check(request: Request) -> HealthResponse:
-        """Report service health and whether the ML model artifact is loaded."""
+    async def health_check(request: Request) -> JSONResponse:
+        """Report service health and return 503 when model is not ready."""
         pred: PlacementPredictor = request.app.state.predictor
         ready = pred.is_ready
-        return HealthResponse(
+        body = HealthResponse(
             status="healthy" if ready else "degraded",
             model_loaded=ready,
             model_version=pred.model_version if ready else None,
+        )
+        return JSONResponse(
+            status_code=200 if ready else 503,
+            content=body.model_dump(),
         )
 
     @app.post("/api/v1/predict", response_model=PredictionResponse, tags=["Inference"])

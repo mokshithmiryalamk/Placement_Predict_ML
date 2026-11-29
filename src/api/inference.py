@@ -1,7 +1,8 @@
-"""Model artifact loading, feature encoding, and LightGBM inference."""
+"""Model artifact loading, integrity verification, feature encoding, and inference."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,26 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL_PATH = ROOT / "artifacts" / "lgbm_placement_model.joblib"
 DEFAULT_METADATA_PATH = ROOT / "artifacts" / "model_metadata.json"
 
+EXPECTED_MODEL_SHA256 = (
+    "3d737814ba1b346fbaa672ae31d03a1eff02d119941108b6043f9ad5636d0389"
+)
+
+EXPECTED_ENCODED_FEATURE_ORDER = [
+    "college_tier",
+    "cgpa",
+    "backlogs",
+    "coding_skill_score",
+    "communication_skill_score",
+    "internships_count",
+    "projects_count",
+    "branch_CSE",
+    "branch_Civil",
+    "branch_ECE",
+    "branch_EEE",
+    "branch_IT",
+    "branch_Mechanical",
+]
+
 NUMERIC_FEATURE_FIELDS = {
     "college_tier",
     "cgpa",
@@ -24,6 +45,15 @@ NUMERIC_FEATURE_FIELDS = {
     "internships_count",
     "projects_count",
 }
+
+
+def sha256_file(path: Path) -> str:
+    """Compute SHA-256 hex digest for a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 class ModelNotReadyError(RuntimeError):
@@ -52,13 +82,13 @@ class PlacementPredictor:
         """Return True only when both model and metadata are validly loaded."""
         return (
             self.model is not None
-            and bool(self.encoded_feature_order)
+            and self.encoded_feature_order == EXPECTED_ENCODED_FEATURE_ORDER
             and 0 in self.class_to_index
             and 1 in self.class_to_index
         )
 
     def load(self) -> None:
-        """Load serialized model and metadata from trusted repository paths."""
+        """Verify integrity and load serialized model and metadata."""
         if not self.model_path.exists() or not self.metadata_path.exists():
             self.reset()
             return
@@ -66,9 +96,25 @@ class PlacementPredictor:
         try:
             with self.metadata_path.open("r", encoding="utf-8") as fh:
                 metadata = json.load(fh)
-            model = joblib.load(self.model_path)
 
             encoded_order = list(metadata["encoded_feature_order"])
+            if len(set(encoded_order)) != len(encoded_order):
+                raise ValueError("Duplicate feature names in metadata.")
+            if encoded_order != EXPECTED_ENCODED_FEATURE_ORDER:
+                raise ValueError("Metadata encoded_feature_order mismatch.")
+
+            expected_hash = str(metadata["artifact_sha256"]).lower()
+            actual_hash = sha256_file(self.model_path).lower()
+            if actual_hash != expected_hash:
+                raise ValueError("Model artifact SHA-256 does not match metadata.")
+            if (
+                self.model_path.resolve() == DEFAULT_MODEL_PATH.resolve()
+                and actual_hash != EXPECTED_MODEL_SHA256
+            ):
+                raise ValueError("Default model artifact SHA-256 mismatch.")
+
+            model = joblib.load(self.model_path)
+
             if hasattr(model, "n_features_in_") and len(encoded_order) != int(
                 model.n_features_in_
             ):
